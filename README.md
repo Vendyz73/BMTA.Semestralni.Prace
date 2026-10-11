@@ -1,0 +1,1 @@
+# BMTA.Semestralni.Prace
