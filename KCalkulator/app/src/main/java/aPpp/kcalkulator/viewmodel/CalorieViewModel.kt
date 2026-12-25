@@ -77,4 +77,44 @@ class CalorieViewModel(application: Application) : AndroidViewModel(application)
             repository.saveCatalog(updated)
         }
     }
+
+    // Úprava existující položky (podle jejího ID)
+    fun updateItemInCatalog(
+        id: Long,
+        name: String,
+        kcalPer100: Int,
+        isPackage: Boolean,
+        packageSize: Int?
+    ) {
+        viewModelScope.launch {
+            val updated = _catalog.value.map { item ->
+                if (item.id == id) {
+                    item.copy(
+                        name = name,
+                        caloriesPer100 = kcalPer100,
+                        isPackage = isPackage,
+                        packageSize = if (isPackage) packageSize else null
+                    )
+                } else {
+                    item
+                }
+            }
+            _catalog.value = updated
+            repository.saveCatalog(updated)
+        }
+    }
+
+    // Odstranění položky ze seznamu (podle jejího ID)
+    fun deleteItemFromCatalog(item: FoodItem) {
+        viewModelScope.launch {
+            val updated = _catalog.value.filter { it.id != item.id }
+            _catalog.value = updated
+            repository.saveCatalog(updated)
+        }
+    }
+
+    // Odstranění konkrétního záznamu z dnešní tabulky
+    fun deleteConsumedEntry(entry: ConsumedEntry) {
+        _todayEntries.value = _todayEntries.value.filter { it.id != entry.id }
+    }
 }
